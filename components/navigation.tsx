@@ -1,101 +1,32 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Menu, X } from "lucide-react"
+import { useEffect, useState } from "react"
+import { Menu, X, ArrowUpRight } from "lucide-react"
+
+const items = [
+  { id: "about", label: "About" },
+  { id: "work", label: "Selected work" },
+  { id: "experience", label: "Experience" },
+  { id: "approach", label: "Approach" },
+]
 
 export function Navigation() {
-  const [isOpen, setIsOpen] = useState(false)
-  const [activeSection, setActiveSection] = useState("home")
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState("home")
 
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = ["home", "about", "portfolio", "resume", "blog", "contact"]
-      const scrollPosition = window.scrollY + 100
-
-      for (const section of sections) {
-        const element = document.getElementById(section)
-        if (element) {
-          const offsetTop = element.offsetTop
-          const offsetHeight = element.offsetHeight
-
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveSection(section)
-            break
-          }
-        }
-      }
+    const onScroll = () => {
+      const current = ["home", ...items.map((item) => item.id), "contact"]
+        .map((id) => ({ id, el: document.getElementById(id) }))
+        .filter((entry): entry is { id: string; el: HTMLElement } => Boolean(entry.el))
+        .filter(({ el }) => el.getBoundingClientRect().top <= 150)
+        .at(-1)
+      if (current) setActive(current.id)
     }
-
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId)
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" })
-    }
-    setIsOpen(false)
-  }
-
-  const navItems = [
-    { id: "home", label: "Home" },
-    { id: "about", label: "About" },
-    { id: "portfolio", label: "Portfolio" },
-    { id: "resume", label: "Resume" },
-    { id: "blog", label: "Blog" },
-    { id: "contact", label: "Contact" },
-  ]
-
-  return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="font-bold text-xl text-gray-900">Francis Anigbogu</div>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex space-x-8">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className={`text-sm font-medium transition-colors hover:text-blue-600 ${
-                  activeSection === item.id ? "text-blue-600" : "text-gray-700"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Mobile Navigation Button */}
-          <div className="md:hidden">
-            <Button variant="ghost" size="sm" onClick={() => setIsOpen(!isOpen)}>
-              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
-          </div>
-        </div>
-
-        {/* Mobile Navigation Menu */}
-        {isOpen && (
-          <div className="md:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1 bg-white border-t">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={`block px-3 py-2 text-base font-medium w-full text-left transition-colors hover:text-blue-600 ${
-                    activeSection === item.id ? "text-blue-600" : "text-gray-700"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </nav>
-  )
+  return <header className="site-header"><div className="nav-inner"><a className="wordmark" href="#home" onClick={() => setOpen(false)}>FA<span>.</span></a><nav className={open ? "nav-links nav-open" : "nav-links"} aria-label="Main navigation">{items.map((item) => <a key={item.id} href={`#${item.id}`} onClick={() => setOpen(false)} className={active === item.id ? "active" : ""}>{item.label}</a>)}<a className="nav-contact" href="#contact" onClick={() => setOpen(false)}>Let’s talk <ArrowUpRight size={14}/></a></nav><button className="mobile-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button></div></header>
 }
